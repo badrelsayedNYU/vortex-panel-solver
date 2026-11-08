@@ -80,6 +80,10 @@ def main(argv=None):
     cp_alpha = args.cp_alpha or [alphas[0], alphas[len(alphas) // 2], alphas[-1]]
     cpdf = cp_distributions(airfoil, cp_alpha, machs)
     cpdf.to_csv(out / "cp.csv", index=False)
+    if cpdf.empty:
+        print("  WARNING: No pressure curves available: all selected Cp conditions exceed "
+              "the Kármán–Tsien singular limit. Lower Mach or change the Cp angles; "
+              "the sweep and validity flags are still exported.")
     figures["cp"] = plots.plot_cp(cpdf)
     for name, fig in figures.items():
         fig.savefig(out / f"{name}.png", dpi=150)

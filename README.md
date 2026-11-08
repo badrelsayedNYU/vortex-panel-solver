@@ -4,7 +4,7 @@
 
 A linear-strength vortex panel solver for 2D airfoils, validated against an exact conformal-map solution and thin-airfoil theory, extended with Prandtl–Glauert and Kármán–Tsien compressibility corrections, a critical-Mach analysis, an integral boundary-layer drag estimate, and an analysis tool (command line and web app) built entirely on this solver.
 
-*Badr Elsayed. Python / NumPy / SciPy, vectorized; 115 automated tests.*
+*Badr Elsayed. Python / NumPy / SciPy, vectorized; 119 automated tests.*
 
 ![Streamlines and pressure field around a NACA 2412 at 8°](figures/streamlines.png)
 
@@ -114,7 +114,7 @@ The web app (`streamlit run app/streamlit_app.py`) exposes the same inputs and p
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,app]"
-pytest                               # 115 tests
+pytest                               # 119 tests
 python scripts/make_figures.py       # every figure in figures/ and table in results/
 ```
 
@@ -145,3 +145,9 @@ app/streamlit_app.py  web interface
 - H. B. Squire, A. D. Young, "The calculation of the profile drag of aerofoils," ARC R&M 1838 (1938).
 - T. Cebeci, P. Bradshaw, *Momentum Transfer in Boundary Layers*, Hemisphere, 1977.
 - *U.S. Standard Atmosphere, 1976*, NOAA/NASA/USAF.
+
+## Hosted demo availability
+
+The free Streamlit Community Cloud demo may sleep after inactivity. If a sleep screen appears, select **Yes, get this app back up!** and allow the environment to start. The source, validation figures, and installation instructions in this repository remain available while the hosted app starts. The CLI and local Streamlit app run independently of that hosting service.
+
+When every selected pressure-plot condition exceeds the Kármán–Tsien singular limit, the app explains that no pressure curves can be computed. The CLI still exports the sweep, validity flags, and a header-only `cp.csv`, plus a pressure plot carrying the explanation. Other results remain available.

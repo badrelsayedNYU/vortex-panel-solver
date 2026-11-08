@@ -112,7 +112,12 @@ with tabs[1]:
     c1.pyplot(plots.plot_cl_alpha(df))
     c2.pyplot(plots.plot_cm_alpha(df))
 with tabs[2]:
-    st.pyplot(plots.plot_cp(cpdf))
+    if cpdf.empty:
+        st.warning("No pressure curves available: all selected Cp conditions exceed the "
+                   "Kármán–Tsien singular limit. Lower Mach or change the Cp angles. "
+                   "Other results and their validity flags remain available.")
+    else:
+        st.pyplot(plots.plot_cp(cpdf))
 with tabs[3]:
     st.pyplot(plots.plot_mcr_alpha(df))
 with tabs[4]:

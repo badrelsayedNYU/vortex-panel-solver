@@ -91,6 +91,10 @@ def cp_distributions(airfoil, alphas, machs=(0.0,)):
                 continue
             cp = sol.Cp if mach == 0 else karman_tsien(sol.Cp, mach)
             frames.append(pd.DataFrame(dict(x=sol.xc, y=sol.yc, cp=cp, alpha=float(alpha), mach=float(mach))))
+    if not frames:
+        # All requested conditions can lie beyond the KT singularity. Keep the schema
+        # so callers can still export results and explain why no pressure curve exists.
+        return pd.DataFrame(columns=["x", "y", "cp", "alpha", "mach"], dtype=float)
     return pd.concat(frames, ignore_index=True)
 
 
