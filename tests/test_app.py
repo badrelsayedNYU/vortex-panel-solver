@@ -34,3 +34,14 @@ def test_app_xfoil_reference_switch():
     next(r for r in at.radio if r.label == "Validation reference").set_value("XFOIL inviscid").run()
     assert not at.exception
     assert any(s.label == "Reference airfoil" for s in at.selectbox)
+
+
+def test_app_explains_all_singular_pressure_conditions_without_losing_other_tabs():
+    at = st_testing.AppTest.from_file(str(APP), default_timeout=120).run()
+    next(t for t in at.text_input if t.label == "Mach numbers").set_value("0.9")
+    next(t for t in at.text_input if t.label == "α values for Cp plots").set_value("8")
+    at.run()
+    assert not at.exception
+    assert not at.error
+    assert len(at.tabs) == 9
+    assert any("No pressure curves available" in w.value for w in at.warning)

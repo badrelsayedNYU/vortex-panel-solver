@@ -60,7 +60,11 @@ def plot_cp(cpdf):
     for (a, m), g in cpdf.groupby(["alpha", "mach"]):
         ax.plot(g["x"], g["cp"], lw=1.2, label=fr"$\alpha$ = {a:g}°, M = {m:g}")
     ax.invert_yaxis()
-    ax.legend(fontsize=8)
+    if cpdf.empty:
+        ax.text(0.5, 0.5, "No pressure curves available.\nSelected conditions exceed the Kármán–Tsien singular limit.",
+                ha="center", va="center", transform=ax.transAxes, fontsize=9)
+    else:
+        ax.legend(fontsize=8)
     return fig
 
 

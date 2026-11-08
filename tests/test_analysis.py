@@ -95,3 +95,27 @@ def test_cli_flight_conditions(tmp_path):
 def test_make_airfoil_requires_exactly_one_source():
     with pytest.raises(ValueError):
         make_airfoil()
+
+
+def test_pressure_curves_all_beyond_kt_singularity_keep_export_schema():
+    from panel.analysis import cp_distributions
+    df = cp_distributions(make_airfoil(naca="2412", n_panels=80), [8.0], [0.9])
+    assert df.empty
+    assert list(df.columns) == ["x", "y", "cp", "alpha", "mach"]
+
+
+def test_pressure_curves_keep_valid_conditions_when_others_are_singular():
+    from panel.analysis import cp_distributions
+    df = cp_distributions(make_airfoil(naca="2412", n_panels=80), [8.0], [0.0, 0.3, 0.9])
+    assert set(df["mach"]) == {0.0, 0.3}
+    assert np.isfinite(df["cp"]).all()
+
+
+def test_cli_singular_pressure_conditions_still_export_sweep(tmp_path, capsys):
+    out = tmp_path / "singular-cp"
+    assert main(["--naca", "2412", "--alpha", "8", "--mach", "0.9", "--cp-alpha", "8",
+                 "--n", "80", "--out", str(out)]) == 0
+    assert pd.read_csv(out / "cp.csv").empty
+    assert len(pd.read_csv(out / "sweep.csv")) == 1
+    assert (out / "cp.png").exists()
+    assert "No pressure curves available" in capsys.readouterr().out
