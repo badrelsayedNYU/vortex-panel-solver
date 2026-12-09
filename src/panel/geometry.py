@@ -105,7 +105,26 @@ def read_selig(path):
     pts = np.array([[float(v) for v in ln.split()[:2]] for ln in lines[1:]])
     if pts[0, 0] > 1.5:  # Lednicer files start with point counts, e.g. "61. 61."
         raise ValueError(f"{path}: looks like Lednicer format; only Selig format is supported")
-    return name, pts[:, 0], pts[:, 1]
+    x, y = close_tiny_te_gap(pts[:, 0], pts[:, 1])
+    return name, x, y
+
+
+def close_tiny_te_gap(x, y, rel_tol=1e-4):
+    """Snap both trailing-edge end points to their midpoint when they are closer than
+    rel_tol x chord.
+
+    Published files often end at x = 1.00001 next to a first point at x = 1.0. A gap that small
+    is a rounding artefact, not a blunt TE, but it lets one surface run past the other, so the
+    panel polygon crosses itself and the influence matrix turns near-singular (SD7062 gave
+    |Cp| ~ 116 at alpha 0). Larger gaps are left alone.
+    """
+    x, y = np.array(x, dtype=float), np.array(y, dtype=float)
+    chord = x.max() - x.min()
+    if np.hypot(x[0] - x[-1], y[0] - y[-1]) < rel_tol * chord:
+        xm, ym = 0.5 * (x[0] + x[-1]), 0.5 * (y[0] + y[-1])
+        x[0] = x[-1] = xm
+        y[0] = y[-1] = ym
+    return x, y
 
 
 def repanel(x, y, n_panels=160, name="airfoil"):
