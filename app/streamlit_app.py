@@ -118,6 +118,8 @@ with tabs[2]:
                    "Other results and their validity flags remain available.")
     else:
         st.pyplot(plots.plot_cp(cpdf))
+        st.download_button("Download Cp distributions (CSV)", cpdf.to_csv(index=False), "cp.csv",
+                           "text/csv")
 with tabs[3]:
     st.pyplot(plots.plot_mcr_alpha(df))
 with tabs[4]:
