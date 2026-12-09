@@ -101,3 +101,19 @@ def test_karman_trefftz_geometry(tau):
     t_upper = np.arctan2(af.Y[-2] - af.Y[-1], af.X[-2] - af.X[-1])
     included = np.angle(np.exp(1j * (t_upper - t_lower)))  # wrap to (-pi, pi]
     assert np.rad2deg(abs(included)) == pytest.approx(tau, abs=0.5)
+
+
+def test_tiny_te_gap_is_closed(tmp_path):
+    """A Selig file whose last point is x = 1.00001 next to a first point at x = 1.0 (as in the
+    UIUC SD7062 file) must give the same solution as the file with both ends at 1.0."""
+    from panel.solver import PanelSolver
+
+    dense = naca4("2412", n_panels=200, closed_te=True)
+    good, bad = tmp_path / "good.dat", tmp_path / "bad.dat"
+    write_selig(dense, good)
+    lines = good.read_text().splitlines()
+    lines[-1] = "1.00001000 0.00000000"
+    bad.write_text("\n".join(lines) + "\n")
+
+    cl = [PanelSolver(load_selig(p, 160)).solve(4.0).cl_kj for p in (good, bad)]
+    assert cl[1] == pytest.approx(cl[0], rel=1e-3)
