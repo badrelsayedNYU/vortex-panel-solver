@@ -1,4 +1,4 @@
-"""1976 US Standard Atmosphere, 0-20 km, and flight-condition conversion (spec §6b).
+"""1976 US Standard Atmosphere, 0-20 km, and flight-condition conversion.
 
 Altitude input is geometric; the model layers are defined in geopotential altitude
 H = r0 h / (r0 + h), r0 = 6 356 766 m.
@@ -36,6 +36,6 @@ def atmosphere(h):
 
 def flight_to_mach_re(V, h, c):
     """Flight speed V [m/s], altitude h [m], chord c [m] -> (Mach, Reynolds, atmosphere dict):
-    M = V/a,  Re = rho V c / mu  (spec §6b)."""
+    M = V/a,  Re = rho V c / mu."""
     atm = atmosphere(h)
     return float(V / atm["a"]), float(atm["rho"] * V * c / atm["mu"]), atm

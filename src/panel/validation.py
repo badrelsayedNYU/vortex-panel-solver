@@ -1,4 +1,4 @@
-"""Reference solutions for validation (spec §5.1-5.2): exact Kármán–Trefftz flow and thin-airfoil theory."""
+"""Reference solutions for validation: exact Kármán–Trefftz flow and thin-airfoil theory."""
 
 import numpy as np
 from scipy.integrate import quad

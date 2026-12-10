@@ -1,14 +1,14 @@
-"""Integral boundary-layer drag estimate on the panel solution (spec §6, stretch).
+"""Integral boundary-layer drag estimate on the panel solution (extension).
 
 Nondimensional: chord c = 1, V_inf = 1, nu = 1/Re. Each surface is marched from the
 stagnation point to the trailing edge using the inviscid edge velocity U_e = |V_t|.
 
-  laminar     Thwaites            (spec §6; White, Viscous Fluid Flow §4-6)
+  laminar     Thwaites            (White, Viscous Fluid Flow §4-6)
   transition  Michel's criterion  (Cebeci & Bradshaw, Momentum Transfer in Boundary Layers)
   turbulent   Head's entrainment  (Cebeci & Bradshaw; Moran, Theory and Applications of Aerodynamics)
-  drag        Squire–Young        (spec §6)
+  drag        Squire–Young
 
-Closure choices not fixed by the spec (flagged for the owner):
+Closure choices:
   - laminar separation (lambda < -0.09) before Michel transition is treated as forcing
     transition there (a short laminar bubble), and is recorded;
   - the turbulent shape factor starts at H = 1.35 with theta continuous across transition;
@@ -82,7 +82,7 @@ class SurfaceBL:
 
 
 def thwaites(s, Ue, nu):
-    """theta^2 = 0.45 nu / U_e^6 * integral_0^s U_e^5 ds;  lambda = theta^2/nu * dU_e/ds  (spec §6).
+    """theta^2 = 0.45 nu / U_e^6 * integral_0^s U_e^5 ds;  lambda = theta^2/nu * dU_e/ds.
 
     The integral is exact for piecewise-linear U_e: over each interval of length h,
     integral U_e^5 ds = h/6 * sum_{j=0..5} U_k^j U_{k+1}^(5-j). (The trapezoid rule is badly wrong
@@ -184,7 +184,7 @@ def split_surfaces(solution):
 
 
 def viscous_drag(solution, re, x_end=X_END, x_trip=None):
-    """Profile drag C_d = sum over both surfaces of 2 theta_TE (U_e,TE)^((H_TE + 5)/2)  (spec §6).
+    """Profile drag C_d = sum over both surfaces of 2 theta_TE (U_e,TE)^((H_TE + 5)/2).
 
     Each surface is marched only to x/c = x_end (default 0.99) and Squire–Young is applied there.
     At a sharp, closed TE the inviscid edge velocity drops to a stagnation point in the last ~1% of

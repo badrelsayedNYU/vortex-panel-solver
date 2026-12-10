@@ -1,4 +1,4 @@
-"""Geometry tests (spec §2, milestone 1)."""
+"""Geometry tests."""
 
 import numpy as np
 import pytest

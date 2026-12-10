@@ -1,7 +1,7 @@
 """Airfoil geometry: NACA 4-digit generator, Selig .dat loader with repaneling, and the
-Kármán–Trefftz conformal-map airfoil used for exact validation (spec §2).
+Kármán–Trefftz conformal-map airfoil used for exact validation.
 
-Convention (spec §2.1): N panels, N+1 nodes, ordered clockwise from the trailing edge on
+Convention: N panels, N+1 nodes, ordered clockwise from the trailing edge on
 the lower surface -> leading edge -> upper surface -> trailing edge.
 """
 
@@ -25,7 +25,7 @@ class Airfoil:
         return self.X.size - 1
 
     def panels(self):
-        """Panel lengths S_j, orientations theta_j and midpoint control points (spec §3.1).
+        """Panel lengths S_j, orientations theta_j and midpoint control points.
 
         S_j = |(X_{j+1}, Y_{j+1}) - (X_j, Y_j)|,  theta_j = atan2(Y_{j+1} - Y_j, X_{j+1} - X_j),
         (x_j, y_j) = midpoint of panel j.
@@ -41,20 +41,20 @@ class Airfoil:
 # ---------------------------------------------------------------- NACA 4-digit
 
 def cosine_spacing(n_points):
-    """x = (1 - cos beta)/2 with beta uniform on [0, pi]  (spec §2.1); clusters at LE and TE."""
+    """x = (1 - cos beta)/2 with beta uniform on [0, pi]; clusters at LE and TE."""
     beta = np.linspace(0.0, np.pi, n_points)
     return 0.5 * (1.0 - np.cos(beta))
 
 
 def naca4_thickness(x, t, closed_te=False):
     """Half-thickness y_t = 5t(0.2969 sqrt(x) - 0.1260 x - 0.3516 x^2 + 0.2843 x^3 - a4 x^4)
-    with a4 = 0.1015 (standard, open TE) or 0.1036 (closed TE)  (spec §2.1; Abbott & von Doenhoff §6.4)."""
+    with a4 = 0.1015 (standard, open TE) or 0.1036 (closed TE)  (Abbott & von Doenhoff §6.4)."""
     a4 = 0.1036 if closed_te else 0.1015
     return 5.0 * t * (0.2969 * np.sqrt(x) - 0.1260 * x - 0.3516 * x**2 + 0.2843 * x**3 - a4 * x**4)
 
 
 def naca4_camber(x, m, p):
-    """Mean line y_c and slope dy_c/dx  (spec §2.1; Abbott & von Doenhoff §6.4).
+    """Mean line y_c and slope dy_c/dx  (Abbott & von Doenhoff §6.4).
 
     y_c = m/p^2 (2px - x^2)                    for x < p
     y_c = m/(1-p)^2 ((1 - 2p) + 2px - x^2)     for x >= p
@@ -71,7 +71,7 @@ def naca4_camber(x, m, p):
 
 def naca4(code, n_panels=160, closed_te=False):
     """NACA 'mpxx' airfoil with N = n_panels panels (N even), cosine-spaced, clockwise from the
-    lower-surface TE  (spec §2.1).
+    lower-surface TE.
 
     Surfaces: x_U = x - y_t sin(theta_c), y_U = y_c + y_t cos(theta_c);
               x_L = x + y_t sin(theta_c), y_L = y_c - y_t cos(theta_c);  theta_c = atan(dy_c/dx).
@@ -128,7 +128,7 @@ def close_tiny_te_gap(x, y, rel_tol=1e-4):
 
 
 def repanel(x, y, n_panels=160, name="airfoil"):
-    """Repanel ordered surface points with cosine spacing in arc length  (spec §2.2).
+    """Repanel ordered surface points with cosine spacing in arc length.
 
     The input (any closed-ish ordering running TE -> LE -> TE) is fitted with cubic splines
     x(s), y(s) in cumulative chord length s. The LE is the point of minimum x(s). Each surface
@@ -153,7 +153,7 @@ def repanel(x, y, n_panels=160, name="airfoil"):
 
 
 def load_selig(path, n_panels=160):
-    """Load a Selig .dat file and repanel it with cosine spacing (spec §2.2)."""
+    """Load a Selig .dat file and repanel it with cosine spacing."""
     name, x, y = read_selig(path)
     return repanel(x, y, n_panels, name)
 

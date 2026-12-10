@@ -1,4 +1,4 @@
-"""Critical Mach studies (spec §4): M_cr vs. alpha and vs. thickness, Prandtl–Glauert vs. Kármán–Tsien.
+"""Critical Mach studies: M_cr vs. alpha and vs. thickness, Prandtl–Glauert vs. Kármán–Tsien.
 
 Cp0_min is taken from the incompressible panel solution at N = 320 (Cp_min converges at first
 order; at N = 320 its error is about 0.006, see figures/convergence.png).

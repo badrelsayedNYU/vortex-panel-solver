@@ -1,4 +1,4 @@
-"""Boundary-layer building blocks against flat-plate theory, and airfoil-level sanity (spec §6)."""
+"""Boundary-layer building blocks against flat-plate theory, and airfoil-level sanity."""
 
 import numpy as np
 import pytest
