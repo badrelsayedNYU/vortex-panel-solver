@@ -1,4 +1,4 @@
-"""Sweeps over alpha x Mach x Re built on this repo's own solver (spec §6b). No external aero code.
+"""Sweeps over alpha x Mach x Re built on this repo's own solver. No external aero code.
 
 The influence matrix depends only on geometry, so one PanelSolver (one LU factorization) serves
 every angle of attack; Mach and Reynolds enter only through post-processing:
@@ -100,7 +100,7 @@ def cp_distributions(airfoil, alphas, machs=(0.0,)):
 
 def summary(df):
     """C_l,alpha (per rad and per deg), alpha_L0 and C_m0 from the incompressible lift line, plus
-    the best L/D and its alpha when viscous results are present (spec §6b)."""
+    the best L/D and its alpha when viscous results are present."""
     first = df[df["mach"] == df["mach"].min()].drop_duplicates("alpha")
     a, cl, cm = first["alpha"].to_numpy(), first["cl0"].to_numpy(), first["cm0"].to_numpy()
     slope_deg, icpt = np.polyfit(a, cl, 1) if a.size > 1 else (np.nan, np.nan)

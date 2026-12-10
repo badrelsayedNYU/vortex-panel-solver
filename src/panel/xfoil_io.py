@@ -1,4 +1,4 @@
-"""Readers for XFOIL output files (validation data only; spec §5.3). The solver never runs XFOIL."""
+"""Readers for XFOIL output files (validation data only). The solver never runs XFOIL."""
 
 from pathlib import Path
 

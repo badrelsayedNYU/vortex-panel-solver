@@ -1,4 +1,4 @@
-"""Influence coefficients of linear-strength vortex panels (Kuethe & Chow §5.10; spec §3.3).
+"""Influence coefficients of linear-strength vortex panels (Kuethe & Chow §5.10).
 
 Unknowns are the nondimensional nodal strengths gamma'_j = gamma_j / (2 pi V_inf), j = 1..N+1.
 Arrays are 0-based here: panel j runs from node j to node j+1.
@@ -8,7 +8,7 @@ import numpy as np
 
 
 def panel_coefficients(xc, yc, X, Y, S, theta_i, theta_j):
-    """Cn1, Cn2, Ct1, Ct2 for every (point i, panel j) pair  (spec §3.3; Kuethe & Chow §5.10).
+    """Cn1, Cn2, Ct1, Ct2 for every (point i, panel j) pair  (Kuethe & Chow §5.10).
 
     xc, yc, theta_i: shape (M,), the evaluation points and the direction theta_i that defines
     their normal n_i = (-sin theta_i, cos theta_i) and tangent t_i = (cos theta_i, sin theta_i).
@@ -48,7 +48,7 @@ def panel_coefficients(xc, yc, X, Y, S, theta_i, theta_j):
 
 def influence_matrices(airfoil):
     """Assemble the (N+1) x (N+1) normal matrix An (with the Kutta row) and the N x (N+1)
-    tangential matrix At  (spec §3.2-3.3; Kuethe & Chow §5.10).
+    tangential matrix At  (Kuethe & Chow §5.10).
 
     Self-influence (i = j): Cn1 = -1, Cn2 = 1, Ct1 = Ct2 = pi/2.
     Assembly (node j is shared by panels j-1 and j):

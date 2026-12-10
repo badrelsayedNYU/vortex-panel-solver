@@ -1,4 +1,4 @@
-"""Independent check of the closed-form influence coefficients (spec §3.3).
+"""Independent check of the closed-form influence coefficients.
 
 Each coefficient is the velocity induced at control point i by panel j when the vortex
 strength varies linearly from 1 at one end to 0 at the other, times 2 pi (because
@@ -56,7 +56,7 @@ def test_closed_form_matches_quadrature(code, N):
 def test_self_influence_principal_value():
     """For a straight panel the normal self-influence is a principal value:
     PV integral of -(1 - s/S)/(S/2 - s) over [0, S] = -1 and of -(s/S)/(S/2 - s) = +1, matching
-    the spec's Cn1 = -1, Cn2 = 1 (independent of S)."""
+    the expected Cn1 = -1, Cn2 = 1 (independent of S)."""
     S = 0.37
     eps = 1e-9
     f1 = lambda s: -(1 - s / S) / (S / 2 - s)

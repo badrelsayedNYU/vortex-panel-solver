@@ -1,4 +1,4 @@
-"""Velocity field around the airfoil and stagnation points (spec §3.4, milestone 5)."""
+"""Velocity field around the airfoil and stagnation points."""
 
 import numpy as np
 from matplotlib.path import Path
@@ -16,7 +16,7 @@ def assemble_nodes(C1, C2):
 
 
 def velocity(airfoil, gamma, alpha_deg, x, y):
-    """Velocity (u, v)/V_inf at field points  (spec §3.4).
+    """Velocity (u, v)/V_inf at field points.
 
     u = cos(alpha) + sum_j Ax_ij gamma'_j,  v = sin(alpha) + sum_j Ay_ij gamma'_j, where Ax/Ay are
     the §3.3 tangential/normal coefficients evaluated with theta_i = 0, so that t_i = (1, 0) and

@@ -1,4 +1,4 @@
-"""Viscous drag estimate (spec §6): drag polars, C_d vs. alpha and transition locations.
+"""Viscous drag estimate: drag polars, C_d vs. alpha and transition locations.
 
 Points where the boundary layer separates before the TE are drawn as open red markers: the
 Squire–Young drag is unreliable there. If an XFOIL viscous polar for NACA 0012 at Re = 1e6 is

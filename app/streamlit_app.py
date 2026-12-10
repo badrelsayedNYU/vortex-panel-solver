@@ -1,4 +1,4 @@
-"""Web interface for the vortex panel solver (spec §6b). UI only: all physics lives in
+"""Web interface for the vortex panel solver. UI only: all physics lives in
 panel.analysis / panel.plots / panel.atmosphere."""
 
 import json

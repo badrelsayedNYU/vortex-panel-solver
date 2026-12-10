@@ -1,4 +1,4 @@
-"""Validation against the exact Kármán–Trefftz solution (spec §5.1).
+"""Validation against the exact Kármán–Trefftz solution.
 
 Two facts shape these checks:
 - C_l converges at second order and is compared directly.

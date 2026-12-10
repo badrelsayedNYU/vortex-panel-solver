@@ -1,4 +1,4 @@
-"""Subsonic compressibility corrections and critical Mach number (spec §4; Anderson ch. 11)."""
+"""Subsonic compressibility corrections and critical Mach number (Anderson ch. 11)."""
 
 import numpy as np
 from scipy.optimize import brentq
@@ -7,12 +7,12 @@ GAMMA = 1.4
 
 
 def prandtl_glauert(cp0, mach):
-    """Cp = Cp0 / sqrt(1 - M^2)  (spec §4; Anderson §11.4)."""
+    """Cp = Cp0 / sqrt(1 - M^2)  (Anderson §11.4)."""
     return cp0 / np.sqrt(1.0 - mach**2)
 
 
 def karman_tsien(cp0, mach):
-    """Cp = Cp0 / [sqrt(1 - M^2) + M^2/(1 + sqrt(1 - M^2)) * Cp0/2]  (spec §4; Anderson §11.5)."""
+    """Cp = Cp0 / [sqrt(1 - M^2) + M^2/(1 + sqrt(1 - M^2)) * Cp0/2]  (Anderson §11.5)."""
     beta = np.sqrt(1.0 - mach**2)
     return cp0 / (beta + mach**2 / (1.0 + beta) * cp0 / 2.0)
 
@@ -21,7 +21,7 @@ RULES = {"PG": prandtl_glauert, "KT": karman_tsien}
 
 
 def cp_critical(mach, gamma=GAMMA):
-    """Cp at which the local Mach number reaches 1  (spec §4; Anderson §11.6):
+    """Cp at which the local Mach number reaches 1  (Anderson §11.6):
     Cp_cr = 2/(gamma M^2) * {[(2 + (gamma - 1) M^2)/(gamma + 1)]^(gamma/(gamma - 1)) - 1}."""
     return 2.0 / (gamma * mach**2) * (((2.0 + (gamma - 1.0) * mach**2) / (gamma + 1.0))
                                       ** (gamma / (gamma - 1.0)) - 1.0)
@@ -38,7 +38,7 @@ def kt_singular_mach(cp0):
 
 def critical_mach(cp0_min, rule="KT"):
     """Free-stream Mach where the corrected minimum pressure coefficient reaches sonic conditions:
-    solve Cp_min,corrected(M) = Cp_cr(M) with brentq  (spec §4).
+    solve Cp_min,corrected(M) = Cp_cr(M) with brentq.
 
     Both corrections are monotonic in Cp0, so the corrected minimum is the correction of the
     incompressible minimum Cp0_min (< 0). The bracket stops just below the KT singularity, where

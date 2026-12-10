@@ -1,4 +1,4 @@
-"""Performance plots from a sweep DataFrame (spec §6b). Each function returns a Matplotlib figure.
+"""Performance plots from a sweep DataFrame. Each function returns a Matplotlib figure.
 
 Validity flags are drawn, not hidden: points at or above the critical Mach are greyed with an
 'x', and viscous points with boundary-layer separation before the TE are open red circles.

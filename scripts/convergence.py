@@ -1,4 +1,4 @@
-"""Panel convergence study (spec §5.4).
+"""Panel convergence study.
 
 Errors in C_l and Cp_min vs. N = 20 ... 320 (and beyond for the fitted order):
   - Kármán–Trefftz section: against the exact conformal-map solution;

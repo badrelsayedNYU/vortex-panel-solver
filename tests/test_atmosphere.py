@@ -1,4 +1,4 @@
-"""1976 US Standard Atmosphere and flight-condition conversion (spec §6b).
+"""1976 US Standard Atmosphere and flight-condition conversion.
 
 Reference values are read from the printed tables of U.S. Standard Atmosphere, 1976
 (NOAA-S/T 76-1562, NASA NTRS 19770009539), geometric altitude, metric units:

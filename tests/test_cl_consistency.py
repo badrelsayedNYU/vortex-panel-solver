@@ -1,8 +1,8 @@
-"""C_l from Kutta–Joukowski vs. pressure integration (spec §5.5).
+"""C_l from Kutta–Joukowski vs. pressure integration.
 
 Kutta–Joukowski C_l converges fast (5 digits by N = 160). Pressure-integrated C_l uses one Cp
 value per straight panel and converges at first order: the gap halves each time N doubles
-(about 0.58% at N = 160, 0.29% at N = 320). The spec's 0.5% criterion is therefore checked
+(about 0.58% at N = 160, 0.29% at N = 320). The 0.5% criterion is therefore checked
 at N = 320, and the first-order convergence of the gap is checked separately.
 """
 

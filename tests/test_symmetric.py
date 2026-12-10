@@ -1,4 +1,4 @@
-"""Symmetric airfoil at zero incidence, and basic solver sanity (spec §5.5, milestone 2)."""
+"""Symmetric airfoil at zero incidence, and basic solver sanity."""
 
 import numpy as np
 import pytest

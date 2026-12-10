@@ -1,4 +1,4 @@
-"""Compare against XFOIL inviscid results (spec §5.3).
+"""Compare against XFOIL inviscid results.
 
 Reads the owner-generated files in data/xfoil/ (see data/xfoil/README.md) and writes
 figures/xfoil_comparison.png and results/xfoil_comparison.md. Skips cleanly, listing what is
