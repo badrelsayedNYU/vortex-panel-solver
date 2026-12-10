@@ -1,4 +1,4 @@
-"""Analysis tool (spec §6b tests)."""
+"""Analysis tool tests."""
 
 import numpy as np
 import pandas as pd

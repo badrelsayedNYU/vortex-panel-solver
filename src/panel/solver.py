@@ -1,4 +1,4 @@
-"""Linear-strength vortex panel solve and surface outputs (spec §3.2, §3.4).
+"""Linear-strength vortex panel solve and surface outputs.
 
 The influence matrix depends only on geometry, so PanelSolver LU-factorizes it once and
 reuses the factorization for every angle of attack.
@@ -38,7 +38,7 @@ class PanelSolver:
         self.chord = self.x_te - self.x_le
 
     def rhs(self, alpha):
-        """Flow tangency sin(theta_i - alpha) for i = 1..N, and 0 for the Kutta row (spec §3.2)."""
+        """Flow tangency sin(theta_i - alpha) for i = 1..N, and 0 for the Kutta row."""
         return np.append(np.sin(self.theta - alpha), 0.0)
 
     def solve(self, alpha_deg):
@@ -47,7 +47,7 @@ class PanelSolver:
         return self.outputs(alpha_deg, gamma)
 
     def outputs(self, alpha_deg, gamma):
-        """Surface velocity, Cp, C_l (two ways), C_d (pressure) and C_m,c/4  (spec §3.4).
+        """Surface velocity, Cp, C_l (two ways), C_d (pressure) and C_m,c/4.
 
         V_i/V_inf = cos(theta_i - alpha) + sum_j At_ij gamma'_j;   Cp_i = 1 - (V_i/V_inf)^2
         Kutta–Joukowski: Gamma = sum_j (gamma_j + gamma_{j+1})/2 S_j with gamma = 2 pi V_inf gamma',

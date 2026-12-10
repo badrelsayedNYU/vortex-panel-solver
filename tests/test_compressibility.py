@@ -1,4 +1,4 @@
-"""Compressibility corrections and critical Mach (spec §4)."""
+"""Compressibility corrections and critical Mach."""
 
 import numpy as np
 import pytest

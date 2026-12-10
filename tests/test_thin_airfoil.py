@@ -1,4 +1,4 @@
-"""Thin-airfoil theory checks (spec §5.2).
+"""Thin-airfoil theory checks.
 
 The panel method includes thickness, which raises the lift slope above 2 pi roughly in
 proportion to t/c; the slope must therefore tend to 2 pi as t/c -> 0, not equal it.
