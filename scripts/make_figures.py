@@ -92,9 +92,8 @@ def fig_cp_basic(N=160):
     fig.get_layout_engine().set(h_pad=0.12, hspace=0.06)
     gs = fig.add_gridspec(2, 2, height_ratios=[1.15, 1.0])
     axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])]
-    # Okabe-Ito blue / bluish green / vermillion: three clearly different hues (orange and
-    # vermillion were too close)
-    colors = ((0, "#0072B2"), (4, "#009E73"), (8, "#D55E00"))
+    # house series colours (Paul Tol muted): indigo / teal / wine
+    colors = ((0, hs.TOL_MUTED["indigo"]), (4, hs.TOL_MUTED["teal"]), (8, hs.TOL_MUTED["wine"]))
     for ax, code in zip(axes[:2], ("0012", "2412")):
         solver = PanelSolver(naca4(code, n_panels=N, closed_te=True))
         for alpha, color in colors:
@@ -108,8 +107,8 @@ def fig_cp_basic(N=160):
     # The two cases coincide over most of the chord and differ only at the trailing edge, so the
     # closed-TE curve is dashed, thicker and drawn on top, and the TE is shown in an inset.
     cases = []
-    for closed, kw, label in ((False, dict(color="#0072B2", lw=1.3, ls="-"), "standard open TE (gap not paneled)"),
-                              (True, dict(color="#D55E00", lw=1.8, ls=(0, (4, 2)), zorder=3), "closed TE")):
+    for closed, kw, label in ((False, dict(color=hs.TOL_MUTED["indigo"], lw=1.3, ls="-"), "standard open TE (gap not paneled)"),
+                              (True, dict(color=hs.TOL_MUTED["teal"], lw=2.0, ls=(0, (3.5, 4.5)), zorder=3), "closed TE")):
         res = PanelSolver(naca4("0012", n_panels=N, closed_te=closed)).solve(0)
         ax.plot(res.xc, res.Cp, label=label, **kw)
         cases.append((res, kw))
