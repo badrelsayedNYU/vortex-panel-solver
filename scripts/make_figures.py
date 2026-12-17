@@ -105,12 +105,24 @@ def fig_cp_basic(N=160):
         ax.legend(fontsize="small", loc="upper right", framealpha=1.0)
 
     ax = axes[2]
-    for closed, style, label in ((False, "-", "standard open TE (gap not paneled)"),
-                                 (True, "--", "closed TE")):
+    # The two cases coincide over most of the chord and differ only at the trailing edge, so the
+    # closed-TE curve is dashed, thicker and drawn on top, and the TE is shown in an inset.
+    cases = []
+    for closed, kw, label in ((False, dict(color="#0072B2", lw=1.3, ls="-"), "standard open TE (gap not paneled)"),
+                              (True, dict(color="#D55E00", lw=1.8, ls=(0, (4, 2)), zorder=3), "closed TE")):
         res = PanelSolver(naca4("0012", n_panels=N, closed_te=closed)).solve(0)
-        ax.plot(res.xc, res.Cp, style, lw=1.3, label=label)
+        ax.plot(res.xc, res.Cp, label=label, **kw)
+        cases.append((res, kw))
     ax.set_title(r"NACA 0012, $\alpha$ = 0°: trailing-edge closure")
     ax.legend(fontsize="small", loc="lower center", framealpha=1.0)
+    ins = ax.inset_axes([0.42, 0.6, 0.4, 0.33])
+    for res, kw in cases:
+        ins.plot(res.xc, res.Cp, **kw)
+    ins.set_xlim(0.9, 1.002)
+    ins.set_ylim(0.8, -1.9)
+    ins.set_title("trailing edge", fontsize="small")
+    ins.tick_params(labelsize="x-small")
+    ax.indicate_inset_zoom(ins, edgecolor="0.4")
 
     for ax in axes:
         ax.invert_yaxis()
