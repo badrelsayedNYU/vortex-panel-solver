@@ -5,14 +5,17 @@ Validity flags are drawn, not hidden: points at or above the critical Mach are g
 """
 
 import matplotlib.pyplot as plt
+from panel import house_style as hs
+
+hs.use("web")
 import numpy as np
 
 NO_STALL = "Inviscid method: no stall; $C_l$ keeps rising with $\\alpha$."
 INVALID_STYLE = dict(marker="x", ls="none", color="0.6", ms=6)
-SEP_STYLE = dict(marker="o", ls="none", mfc="none", mec="red", ms=7)
+SEP_STYLE = dict(marker="o", ls="none", mfc="none", mec="#D55E00", ms=7)
 
 
-def _fig(title, xlabel, ylabel, figsize=(6.4, 4.4)):
+def _fig(title, xlabel, ylabel, figsize=hs.fs(6.4, 4.4)):
     fig, ax = plt.subplots(figsize=figsize, layout="constrained")
     ax.set_title(title)
     ax.set_xlabel(xlabel)
@@ -40,8 +43,8 @@ def plot_cl_alpha(df):
         line, = ax.plot(g["alpha"][ok], g["cl"][ok], "-o", ms=3, label=f"M = {m:g}")
         ax.plot(g["alpha"][~ok], g["cl"][~ok], **INVALID_STYLE)
     ax.plot([], [], **INVALID_STYLE, label=r"$M_\infty \geq M_{cr}$ (correction invalid)")
-    ax.legend(fontsize=8)
-    ax.text(0.02, 0.98, NO_STALL, transform=ax.transAxes, va="top", fontsize=7.5, color="0.35")
+    ax.legend(fontsize="small")
+    ax.text(0.02, 0.98, NO_STALL, transform=ax.transAxes, va="top", fontsize="small", color="0.35")
     return fig
 
 
@@ -51,7 +54,7 @@ def plot_cm_alpha(df):
         ok = g["compressibility_valid"].to_numpy()
         ax.plot(g["alpha"][ok], g["cm"][ok], "-o", ms=3, label=f"M = {m:g}")
         ax.plot(g["alpha"][~ok], g["cm"][~ok], **INVALID_STYLE)
-    ax.legend(fontsize=8)
+    ax.legend(fontsize="small")
     return fig
 
 
@@ -62,9 +65,9 @@ def plot_cp(cpdf):
     ax.invert_yaxis()
     if cpdf.empty:
         ax.text(0.5, 0.5, "No pressure curves available.\nSelected conditions exceed the Kármán–Tsien singular limit.",
-                ha="center", va="center", transform=ax.transAxes, fontsize=9)
+                ha="center", va="center", transform=ax.transAxes, fontsize="small")
     else:
-        ax.legend(fontsize=8)
+        ax.legend(fontsize="small")
     return fig
 
 
@@ -76,8 +79,8 @@ def plot_mcr_alpha(df):
     for m in sorted(df["mach"].unique()):
         if m > 0:
             ax.axhline(m, color="0.6", lw=0.8, ls=":")
-            ax.text(g["alpha"].max(), m, f" M = {m:g}", va="bottom", ha="right", fontsize=7.5, color="0.4")
-    ax.legend(fontsize=8)
+            ax.text(g["alpha"].max(), m, f" M = {m:g}", va="bottom", ha="right", fontsize="small", color="0.4")
+    ax.legend(fontsize="small")
     return fig
 
 
@@ -95,7 +98,7 @@ def _visc_plot(df, x, y, title, xlabel, ylabel):
         ax.plot(g[x], g[y], "-o", ms=3, label=f"Re = {re:.3g}")
         ax.plot(g[x][sep], g[y][sep], **SEP_STYLE)
     ax.plot([], [], **SEP_STYLE, label="separates before TE (unreliable)")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize="small")
     return fig
 
 
@@ -117,10 +120,10 @@ def plot_transition(df):
         line, = ax.plot(g["alpha"], g["xtr_upper"], "-o", ms=3, label=f"transition, upper, Re = {re:.3g}")
         ax.plot(g["alpha"], g["xtr_lower"], "--s", ms=3, color=line.get_color(), label=f"transition, lower, Re = {re:.3g}")
         sep = np.fmin(g["xsep_upper"].to_numpy(), g["xsep_lower"].to_numpy())
-        ax.plot(g["alpha"], sep, "v", color="red", ms=6)
-    ax.plot([], [], "v", color="red", label="turbulent separation")
+        ax.plot(g["alpha"], sep, "v", color="#D55E00", ms=6)
+    ax.plot([], [], "v", color="#D55E00", label="turbulent separation")
     ax.set_ylim(0, 1.02)
-    ax.legend(fontsize=7)
+    ax.legend(fontsize="small")
     return fig
 
 

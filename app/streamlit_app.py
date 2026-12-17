@@ -13,6 +13,9 @@ import streamlit as st  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
 from panel import plots, exploration  # noqa: E402
+from panel import house_style as hs  # noqa: E402
+
+hs.use("web")  # house figure style (AIAA-based, colour-blind-safe)
 from panel.analysis import cp_distributions, make_airfoil, summary, sweep  # noqa: E402
 from panel.atmosphere import flight_to_mach_re  # noqa: E402
 
