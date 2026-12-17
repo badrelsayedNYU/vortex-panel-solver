@@ -82,15 +82,27 @@ def fig_geometry():
 
 
 def fig_cp_basic(N=160):
-    """Milestone 2: Cp on NACA 0012 / 2412 at several alpha, and the open-TE artifact."""
-    fig, axes = plt.subplots(1, 3, figsize=hs.fs(14, 4.4), layout="constrained")
+    """Milestone 2: Cp on NACA 0012 / 2412 at several alpha, and the open-TE artifact.
+
+    Two rows so the figure stays readable at any display width; legends sit in empty corners
+    (upper right, where Cp is never that negative aft of the suction peak) instead of on the
+    pressure-side curves and the trailing edge.
+    """
+    fig = plt.figure(figsize=hs.fs(11, 8.2), layout="constrained")
+    fig.get_layout_engine().set(h_pad=0.12, hspace=0.06)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.15, 1.0])
+    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])]
+    # Okabe-Ito blue / bluish green / vermillion: three clearly different hues (orange and
+    # vermillion were too close)
+    colors = ((0, "#0072B2"), (4, "#009E73"), (8, "#D55E00"))
     for ax, code in zip(axes[:2], ("0012", "2412")):
         solver = PanelSolver(naca4(code, n_panels=N, closed_te=True))
-        for alpha, color in ((0, "#0072B2"), (4, "#E69F00"), (8, "#D55E00")):
+        for alpha, color in colors:
             res = solver.solve(alpha)
             ax.plot(res.xc, res.Cp, color=color, lw=1.3,
                     label=fr"$\alpha$ = {alpha}°,  $C_l$ = {res.cl_kj:.3f}")
         ax.set_title(f"NACA {code} (closed TE), N = {N}")
+        ax.legend(fontsize="small", loc="upper right", framealpha=1.0)
 
     ax = axes[2]
     for closed, style, label in ((False, "-", "standard open TE (gap not paneled)"),
@@ -98,12 +110,12 @@ def fig_cp_basic(N=160):
         res = PanelSolver(naca4("0012", n_panels=N, closed_te=closed)).solve(0)
         ax.plot(res.xc, res.Cp, style, lw=1.3, label=label)
     ax.set_title(r"NACA 0012, $\alpha$ = 0°: trailing-edge closure")
+    ax.legend(fontsize="small", loc="lower center", framealpha=1.0)
 
     for ax in axes:
         ax.invert_yaxis()
         ax.set_xlabel("$x/c$")
         ax.set_ylabel("$C_p$")
-        ax.legend(fontsize="small", loc="lower right")
     fig.suptitle("Linear-strength vortex panel method: surface pressure (inviscid, incompressible)")
     out = FIG_DIR / "cp_basic.png"
     fig.savefig(out)
