@@ -9,6 +9,7 @@ Usage: python scripts/xfoil_compare.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import legend_check
 from panel import house_style as hs
 
 hs.use("web")
@@ -41,7 +42,7 @@ def main():
     for ax, code in zip(axes, CODES):
         solver = PanelSolver(naca4(code, n_panels=N, closed_te=True))
         polar = read_polar(DATA / f"naca{code}_polar.txt")
-        for alpha, color in zip(ALPHAS, ("#0072B2", "#E69F00", "#D55E00")):
+        for alpha, color in zip(ALPHAS, (hs.TOL_MUTED["indigo"], hs.TOL_MUTED["teal"], hs.TOL_MUTED["wine"])):
             res = solver.solve(alpha)
             x, cp = read_cp(DATA / f"naca{code}_a{alpha}.cp")
             ax.plot(x, cp, color="black", lw=1)
@@ -58,6 +59,7 @@ def main():
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "xfoil_comparison.md").write_text("\n".join(lines) + "\n")
     out = ROOT / "figures" / "xfoil_comparison.png"
+    legend_check.finalize(fig)
     fig.savefig(out, dpi=200, bbox_inches="tight")
     plt.close(fig)
     print("\n".join(lines))

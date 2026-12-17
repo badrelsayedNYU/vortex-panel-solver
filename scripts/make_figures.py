@@ -6,6 +6,7 @@ Usage: python scripts/make_figures.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import legend_check
 from panel import house_style as hs
 
 hs.use("web")
@@ -31,7 +32,7 @@ def fig_geometry():
     fig, axes = plt.subplots(2, 2, figsize=hs.fs(11, 6.5), layout="constrained")
 
     ax = axes[0, 0]
-    for code, color in (("0012", "#0072B2"), ("2412", "#E69F00"), ("4415", "#009E73")):
+    for code, color in (("0012", hs.TOL_MUTED["indigo"]), ("2412", hs.TOL_MUTED["teal"]), ("4415", hs.TOL_MUTED["wine"])):
         af = naca4(code, n_panels=40)
         ax.plot(af.X, af.Y, "-o", ms=2.5, lw=1, color=color, label=f"NACA {code}")
     ax.plot(af.X[0], af.Y[0], "kv", ms=7, label="node 1 (lower TE)")
@@ -53,15 +54,15 @@ def fig_geometry():
     name, x, y = read_selig(ROOT / "data" / "airfoils" / "e387.dat")
     af = load_selig(ROOT / "data" / "airfoils" / "e387.dat", n_panels=60)
     ax.plot(x, y, "x", ms=4, color="gray", label=f"{name}: {x.size} file points (UIUC)")
-    ax.plot(af.X, af.Y, "-o", ms=2.5, lw=1, mfc="none", color="#D55E00",
+    ax.plot(af.X, af.Y, "-o", ms=2.5, lw=1, mfc="none", color=hs.TOL_MUTED["indigo"],
             label="spline repaneled, N = 60")
     ax.set_title("Selig .dat loader + cosine repaneling")
     ax.legend(fontsize="small", loc="upper right")
 
     ax = axes[1, 1]
-    for kt, color in ((KarmanTrefftz(complex(-0.1, 0.0), 10.0), "#0072B2"),
-                      (KarmanTrefftz(complex(-0.1, 0.1), 10.0), "#CC79A7"),
-                      (KarmanTrefftz(complex(-0.1, 0.1), 0.0), "#8C564B")):
+    for kt, color in ((KarmanTrefftz(complex(-0.1, 0.0), 10.0), hs.TOL_MUTED["indigo"]),
+                      (KarmanTrefftz(complex(-0.1, 0.1), 10.0), hs.TOL_MUTED["teal"]),
+                      (KarmanTrefftz(complex(-0.1, 0.1), 0.0), hs.TOL_MUTED["wine"])):
         af = kt.airfoil(n_panels=40)
         label = (r"$\mu$ = (%.2f, %.2f), $\tau$ = %g°" % (kt.mu.real, kt.mu.imag, kt.tau_deg)
                  + (" (Joukowski)" if kt.tau_deg == 0 else ""))
@@ -76,6 +77,7 @@ def fig_geometry():
             ax.set_aspect("equal")
             ax.set_ylim(-0.15, 0.25)
     out = FIG_DIR / "geometry.png"
+    legend_check.finalize(fig)
     fig.savefig(out)
     plt.close(fig)
     print(f"wrote {out}")
@@ -114,12 +116,12 @@ def fig_cp_basic(N=160):
         cases.append((res, kw))
     ax.set_title(r"NACA 0012, $\alpha$ = 0°: trailing-edge closure")
     ax.legend(fontsize="small", loc="lower center", framealpha=1.0)
-    ins = ax.inset_axes([0.42, 0.6, 0.4, 0.33])
+    ins = ax.inset_axes([0.42, 0.55, 0.4, 0.3])
     for res, kw in cases:
         ins.plot(res.xc, res.Cp, **kw)
     ins.set_xlim(0.9, 1.002)
     ins.set_ylim(0.8, -1.9)
-    ins.set_title("trailing edge", fontsize="small")
+    ins.set_title("trailing edge", fontsize="small", backgroundcolor="white", zorder=10)
     ins.tick_params(labelsize="x-small")
     ax.indicate_inset_zoom(ins, edgecolor="0.4")
 
@@ -129,6 +131,7 @@ def fig_cp_basic(N=160):
         ax.set_ylabel("$C_p$")
     fig.suptitle("Linear-strength vortex panel method: surface pressure (inviscid, incompressible)")
     out = FIG_DIR / "cp_basic.png"
+    legend_check.finalize(fig)
     fig.savefig(out)
     plt.close(fig)
     print(f"wrote {out}")
@@ -144,7 +147,7 @@ def fig_kt_validation():
     x_exact = (kt.z(kt.circle(phi)).real - x_le) / chord
     af80 = kt.airfoil(80)
     s80 = PanelSolver(af80)
-    for alpha, color in ((0, "#0072B2"), (4, "#E69F00"), (8, "#D55E00")):
+    for alpha, color in ((0, hs.TOL_MUTED["indigo"]), (4, hs.TOL_MUTED["teal"]), (8, hs.TOL_MUTED["wine"])):
         ax.plot(x_exact, kt_exact_cp(kt, phi, alpha), color="black", lw=1)
         res = s80.solve(alpha)
         ax.plot(res.xc, res.Cp, "o", ms=3, mfc="none", color=color,
@@ -156,7 +159,7 @@ def fig_kt_validation():
     ax.set_title(r"Kármán–Trefftz section ($\mu$ = (-0.1, 0.1), $\tau$ = 10°), N = 80")
     ax.legend(fontsize="small", loc="lower right")
 
-    for N, color in ((80, "#6E6E6E"), (160, "#0072B2"), (320, "#009E73"), (640, "#D55E00")):
+    for N, color in ((80, hs.TOL_MUTED["olive"]), (160, hs.TOL_MUTED["indigo"]), (320, hs.TOL_MUTED["teal"]), (640, hs.TOL_MUTED["wine"])):
         af = kt.airfoil(N)
         res = PanelSolver(af).solve(4)
         err = np.abs(res.Cp - kt_exact_at_panels(af, 4))
@@ -167,6 +170,7 @@ def fig_kt_validation():
     ax_err.set_title(r"Pointwise error, $\alpha$ = 4°")
     ax_err.legend(fontsize="small", loc="upper center")
     out = FIG_DIR / "kt_validation.png"
+    legend_check.finalize(fig)
     fig.savefig(out)
     plt.close(fig)
     print(f"wrote {out}")
@@ -176,8 +180,8 @@ def fig_thin_airfoil():
     """Milestone 3 (§5.2): C_l(alpha) vs. thin-airfoil theory, and the slope vs. thickness."""
     fig, (ax, ax_slope) = plt.subplots(1, 2, figsize=hs.fs(12, 4.4), layout="constrained")
     alphas = np.arange(-6, 12.1, 1.0)
-    for code, color in (("0006", "#0072B2"), ("0012", "#E69F00"), ("0018", "#009E73"),
-                        ("2412", "#D55E00")):
+    for code, color in (("0006", hs.TOL_MUTED["indigo"]), ("0012", hs.TOL_MUTED["teal"]), ("0018", hs.TOL_MUTED["wine"]),
+                        ("2412", hs.TOL_MUTED["olive"])):
         s = PanelSolver(naca4(code, n_panels=320, closed_te=True))
         ax.plot(alphas, [s.solve(a).cl_kj for a in alphas], "o-", ms=3, color=color,
                 label=f"NACA {code}, panel")
@@ -198,8 +202,8 @@ def fig_thin_airfoil():
         slopes.append(np.rad2deg(np.polyfit([-2.0, 0.0, 2.0], cl, 1)[0]) / (2 * np.pi))
     k, b = np.polyfit(t, slopes, 1)
     tt = np.linspace(0, 0.2, 50)
-    ax_slope.plot(t, slopes, "o", color="#0072B2", label="panel method, NACA 00xx")
-    ax_slope.plot(tt, k * tt + b, "--", color="#0072B2", lw=1,
+    ax_slope.plot(t, slopes, "o", color=hs.TOL_MUTED["indigo"], label="panel method, NACA 00xx")
+    ax_slope.plot(tt, k * tt + b, "--", color=hs.TOL_MUTED["indigo"], lw=1,
                   label=fr"linear fit: $C_{{l,\alpha}}/2\pi$ = {b:.3f} + {k:.2f} $t/c$")
     ax_slope.axhline(1.0, color="black", lw=1, label=r"thin airfoil: $2\pi$")
     ax_slope.set_xlabel("thickness ratio $t/c$")
@@ -207,6 +211,7 @@ def fig_thin_airfoil():
     ax_slope.set_title("Lift slope tends to $2\\pi$ as thickness vanishes")
     ax_slope.legend(fontsize="small")
     out = FIG_DIR / "thin_airfoil.png"
+    legend_check.finalize(fig)
     fig.savefig(out)
     plt.close(fig)
     print(f"wrote {out}")
@@ -230,8 +235,8 @@ def fig_streamlines(code="2412", alpha=8.0, N=200):
         ax.streamplot(X, Y, U, V, density=density, color="k", linewidth=0.6, arrowsize=0.6)
         ax.fill(af.X, af.Y, color="0.75", zorder=3)
         ax.plot(af.X, af.Y, color="k", lw=0.8, zorder=4)
-        ax.plot(xs, ys, "o", color="gold", mec="k", ms=7, zorder=5, label="stagnation point")
-        ax.plot(af.X[0], af.Y[0], "s", color="gold", mec="k", ms=6, zorder=5,
+        ax.plot(xs, ys, "o", color=hs.TOL_MUTED["sand"], mec="k", ms=7, zorder=5, label="stagnation point")
+        ax.plot(af.X[0], af.Y[0], "s", color=hs.TOL_MUTED["sand"], mec="k", ms=6, zorder=5,
                 label="trailing edge (Kutta: smooth outflow)")
         ax.set_xlim(x0, x1)
         ax.set_ylim(y0, y1)
@@ -245,6 +250,7 @@ def fig_streamlines(code="2412", alpha=8.0, N=200):
     axes[1].set_xticks([-0.05, 0.0, 0.05, 0.1])
     axes[0].legend(loc="lower right", fontsize="small")
     out = FIG_DIR / "streamlines.png"
+    legend_check.finalize(fig)
     fig.savefig(out)
     plt.close(fig)
     print(f"wrote {out}")
