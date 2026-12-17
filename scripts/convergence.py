@@ -10,6 +10,9 @@ Usage: python scripts/convergence.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from panel import house_style as hs
+
+hs.use("web")
 import numpy as np
 from matplotlib.ticker import NullFormatter
 from scipy.optimize import minimize_scalar
@@ -60,9 +63,9 @@ def main():
         for r in rows:
             fh.write(f"{r[0]},{r[1]},{r[2]:.8f},{r[3]:.8f},{r[4]:.3e},{r[5]:.3e}\n")
 
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=hs.fs(11, 4.6), layout="constrained")
     for ax, k, qty in ((axes[0], 4, "$C_l$"), (axes[1], 5, r"$C_{p,\min}$")):
-        for name, color, marker in (("Kármán–Trefftz", "tab:blue", "o"), ("NACA 0012", "tab:red", "s")):
+        for name, color, marker in (("Kármán–Trefftz", "#0072B2", "o"), ("NACA 0012", "#D55E00", "s")):
             N = np.array([r[1] for r in rows if r[0] == name])
             err = np.array([r[k] for r in rows if r[0] == name])
             p = observed_order(N, err)
@@ -77,7 +80,7 @@ def main():
         ax.set_ylabel(f"error in {qty}")
         ax.set_title(fr"{qty} convergence, $\alpha$ = {ALPHA:g}°")
         ax.grid(True, which="both", alpha=0.3)
-        ax.legend(fontsize=8)
+        ax.legend(fontsize="small")
     out = ROOT / "figures" / "convergence.png"
     fig.savefig(out, dpi=200, bbox_inches="tight")
     plt.close(fig)

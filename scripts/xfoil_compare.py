@@ -9,6 +9,9 @@ Usage: python scripts/xfoil_compare.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from panel import house_style as hs
+
+hs.use("web")
 
 from panel.geometry import naca4
 from panel.solver import PanelSolver
@@ -32,13 +35,13 @@ def main():
         print("XFOIL comparison skipped; missing data/xfoil/: " + ", ".join(missing))
         return
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=hs.fs(12, 4.6), layout="constrained")
     lines = ["| Airfoil | alpha (deg) | C_l panel (N = 160) | C_l XFOIL | difference | C_m panel | C_m XFOIL |",
              "|---|---|---|---|---|---|---|"]
     for ax, code in zip(axes, CODES):
         solver = PanelSolver(naca4(code, n_panels=N, closed_te=True))
         polar = read_polar(DATA / f"naca{code}_polar.txt")
-        for alpha, color in zip(ALPHAS, ("tab:blue", "tab:orange", "tab:red")):
+        for alpha, color in zip(ALPHAS, ("#0072B2", "#E69F00", "#D55E00")):
             res = solver.solve(alpha)
             x, cp = read_cp(DATA / f"naca{code}_a{alpha}.cp")
             ax.plot(x, cp, color="black", lw=1)
@@ -51,7 +54,7 @@ def main():
         ax.set_xlabel("$x/c$")
         ax.set_ylabel("$C_p$")
         ax.set_title(f"NACA {code} (closed TE): panel method vs. XFOIL")
-        ax.legend(fontsize=8, loc="upper right")
+        ax.legend(fontsize="small", loc="upper right")
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "xfoil_comparison.md").write_text("\n".join(lines) + "\n")
     out = ROOT / "figures" / "xfoil_comparison.png"

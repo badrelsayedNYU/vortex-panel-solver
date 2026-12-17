@@ -10,6 +10,9 @@ Usage: python scripts/drag_polar.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from panel import house_style as hs
+
+hs.use("web")
 import numpy as np
 
 from panel.boundary_layer import viscous_drag
@@ -25,9 +28,9 @@ N = 200
 def main():
     (ROOT / "results").mkdir(exist_ok=True)
     rows = ["airfoil,re,alpha,cl,cd,xtr_upper,xtr_lower,separated"]
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.6), layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=hs.fs(16, 4.6), layout="constrained")
     styles = {5e5: ":", 1e6: "-", 3e6: "--"}
-    for code, color in (("0012", "tab:blue"), ("2412", "tab:red")):
+    for code, color in (("0012", "#0072B2"), ("2412", "#D55E00")):
         s = PanelSolver(naca4(code, n_panels=N, closed_te=True))
         sols = [s.solve(a) for a in ALPHAS]
         for re, ls in styles.items():
@@ -65,7 +68,7 @@ def main():
     axes[2].set_ylabel("transition $x/c$")
     axes[2].set_title("Transition location, Re = 1e6 (Michel)")
     for ax in axes:
-        ax.legend(fontsize=7.5)
+        ax.legend(fontsize="small")
     fig.suptitle("Integral boundary layer on the inviscid panel solution: Thwaites -> Michel -> Head")
     fig.savefig(ROOT / "figures" / "drag_polar.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
