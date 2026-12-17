@@ -10,6 +10,7 @@ Usage: python scripts/convergence.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import legend_check
 from panel import house_style as hs
 
 hs.use("web")
@@ -65,7 +66,7 @@ def main():
 
     fig, axes = plt.subplots(1, 2, figsize=hs.fs(11, 4.6), layout="constrained")
     for ax, k, qty in ((axes[0], 4, "$C_l$"), (axes[1], 5, r"$C_{p,\min}$")):
-        for name, color, marker in (("Kármán–Trefftz", "#0072B2", "o"), ("NACA 0012", "#D55E00", "s")):
+        for name, color, marker in (("Kármán–Trefftz", hs.TOL_MUTED["indigo"], "o"), ("NACA 0012", hs.TOL_MUTED["teal"], "s")):
             N = np.array([r[1] for r in rows if r[0] == name])
             err = np.array([r[k] for r in rows if r[0] == name])
             p = observed_order(N, err)
@@ -82,6 +83,7 @@ def main():
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(fontsize="small")
     out = ROOT / "figures" / "convergence.png"
+    legend_check.finalize(fig)
     fig.savefig(out, dpi=200, bbox_inches="tight")
     plt.close(fig)
     print(f"wrote {out}")

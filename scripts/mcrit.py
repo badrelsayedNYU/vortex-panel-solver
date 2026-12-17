@@ -9,6 +9,7 @@ Usage: python scripts/mcrit.py
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import legend_check
 from panel import house_style as hs
 
 hs.use("web")
@@ -31,7 +32,7 @@ def main():
 
     ax = axes[0]
     alphas = np.arange(-2.0, 10.01, 0.5)
-    for code, color in (("0012", "#0072B2"), ("2412", "#D55E00")):
+    for code, color in (("0012", hs.TOL_MUTED["indigo"]), ("2412", hs.TOL_MUTED["teal"])):
         s = PanelSolver(naca4(code, n_panels=N, closed_te=True))
         cp0 = np.array([s.solve(a).Cp.min() for a in alphas])
         pg = [critical_mach(c, "PG") for c in cp0]
@@ -47,7 +48,7 @@ def main():
     ax = axes[1]
     codes = ["0006", "0008", "0010", "0012", "0015", "0018"]
     t = np.array([int(c[2:]) / 100 for c in codes])
-    for alpha, color in ((0.0, "#0072B2"), (2.0, "#E69F00"), (4.0, "#D55E00")):
+    for alpha, color in ((0.0, hs.TOL_MUTED["indigo"]), (2.0, hs.TOL_MUTED["teal"]), (4.0, hs.TOL_MUTED["wine"])):
         cp0 = np.array([PanelSolver(naca4(c, n_panels=N, closed_te=True)).solve(alpha).Cp.min() for c in codes])
         pg = [critical_mach(c, "PG") for c in cp0]
         kt = [critical_mach(c, "KT") for c in cp0]
@@ -63,12 +64,12 @@ def main():
     M = np.linspace(0.05, 0.999, 400)
     ax.plot(M, cp_critical(M), color="black", lw=1.5, label=r"$C_{p,cr}(M_\infty)$ (sonic)")
     cp0_min = PanelSolver(naca4("0012", n_panels=N, closed_te=True)).solve(0.0).Cp.min()
-    ax.plot(M, prandtl_glauert(cp0_min, M), "--", color="#0072B2", label=r"$C_{p,\min}$, Prandtl–Glauert")
+    ax.plot(M, prandtl_glauert(cp0_min, M), "--", color=hs.TOL_MUTED["indigo"], label=r"$C_{p,\min}$, Prandtl–Glauert")
     Mk = M[M < kt_singular_mach(cp0_min)]  # KT is undefined past its denominator's zero
-    ax.plot(Mk, karman_tsien(cp0_min, Mk), "-", color="#0072B2", label=r"$C_{p,\min}$, Kármán–Tsien")
+    ax.plot(Mk, karman_tsien(cp0_min, Mk), "-", color=hs.TOL_MUTED["indigo"], label=r"$C_{p,\min}$, Kármán–Tsien")
     for rule, marker in (("PG", "o"), ("KT", "s")):
         m = critical_mach(cp0_min, rule)
-        ax.plot(m, cp_critical(m), marker, color="#D55E00", ms=7, mfc="none",
+        ax.plot(m, cp_critical(m), marker, color=hs.TOL_MUTED["wine"], ms=7, mfc="none",
                 label=f"$M_{{cr}}$ ({rule}) = {m:.3f}")
     ax.set_ylim(-3, 0.2)
     ax.invert_yaxis()
@@ -78,6 +79,7 @@ def main():
     ax.legend(fontsize="small", loc="upper left")
 
     fig.suptitle("Critical Mach number from the incompressible panel solution (N = 320)")
+    legend_check.finalize(fig)
     fig.savefig(ROOT / "figures" / "mcrit.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
     (ROOT / "results" / "mcrit.csv").write_text("\n".join(rows) + "\n")
