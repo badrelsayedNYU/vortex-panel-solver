@@ -2,9 +2,12 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import TwoSlopeNorm
 import numpy as np
 import pandas as pd
+from scipy.ndimage import distance_transform_edt
 
+from panel import house_style as hs
 from panel.analysis import make_airfoil
 from panel.field import inside, velocity
 from panel.geometry import KarmanTrefftz, naca4
@@ -13,22 +16,44 @@ from panel.validation import kt_exact_at_panels, kt_exact_cl
 from panel.xfoil_io import read_cp, read_polar
 
 
+def draw_flow(ax, airfoil, gamma, alpha_deg, extent, nx, gap):
+    """Pressure field with unbroken streamlines on extent = (x0, x1, y0, y1). Returns the mappable.
+
+    White is Cp = 0 (free-stream pressure), blue is suction, red is compression. Each pair of
+    neighbouring streamlines carries the same volume flux, `gap` (in V_inf c), so close lines mean fast air.
+    """
+    x0, x1, y0, y1 = extent
+    x, y = np.linspace(x0, x1, nx), np.linspace(y0, y1, int(nx * (y1 - y0) / (x1 - x0)))
+    X, Y = np.meshgrid(x, y)
+    u, v = velocity(airfoil, gamma, alpha_deg, X, Y)
+    mask = inside(airfoil, X, Y) | ~np.isfinite(u) | ~np.isfinite(v)
+    u, v = np.ma.array(u, mask=mask), np.ma.array(v, mask=mask)
+    cp = np.asarray((1 - u**2 - v**2).filled(0))
+    cp = cp[tuple(distance_transform_edt(mask, return_distances=False, return_indices=True))]  # no gap at the wall
+    filled = ax.contourf(X, Y, cp, levels=np.linspace(-2.5, 1, 351), cmap="RdBu_r",
+                         norm=TwoSlopeNorm(0, -2.5, 1), extend="both")
+    # Walk the inflow: along the left edge, then the edge the air rises (alpha >= 0) or sinks through
+    up = alpha_deg >= 0
+    row, side = (1, slice(None, None, -1)) if up else (-2, slice(None))
+    flux = np.r_[np.maximum(u[side, 1], 0) * (y[1] - y[0]),
+                 np.maximum(v[row] if up else -v[row], 0) * (x[1] - x[0])].cumsum()
+    k = np.searchsorted(flux, np.arange(gap / 2, flux[-1], gap))
+    seeds = np.c_[np.r_[np.full(len(y), x[1]), x], np.r_[y[side], np.full(nx, y[row])]][k]
+    ax.streamplot(x, y, u, v, start_points=seeds, broken_streamlines=False, density=30, color="k",
+                  linewidth=0.7 * hs.current().line_scale, arrowsize=0.8 * hs.current().line_scale, arrowstyle="->")
+    ax.fill(airfoil.X, airfoil.Y, color="#9A9A9A", ec="k", lw=0.8 * hs.current().line_scale, zorder=5)
+    ax.set(xlim=(x0, x1), ylim=(y0, y1), aspect="equal")
+    ax.grid(False)
+    return filled
+
+
 def flow_field(airfoil, alpha_deg):
     """Incompressible pressure and streamlines outside the selected airfoil."""
     sol = PanelSolver(airfoil).solve(alpha_deg)
-    x = np.linspace(-0.35, 1.45, 120)
-    y = np.linspace(-0.5, 0.5, 72)
-    X, Y = np.meshgrid(x, y)
-    u, v = velocity(airfoil, sol.gamma, alpha_deg, X, Y)
-    mask = inside(airfoil, X, Y) | ~np.isfinite(u) | ~np.isfinite(v)
-    u, v = np.ma.array(u, mask=mask), np.ma.array(v, mask=mask)
-    cp = 1 - u**2 - v**2
     fig, ax = plt.subplots(figsize=(10, 5), layout="constrained")
-    filled = ax.contourf(X, Y, cp, levels=np.linspace(-3, 1, 33), cmap="RdBu_r", extend="both")
-    fig.colorbar(filled, ax=ax, label="Pressure coefficient Cp (dimensionless)")
-    ax.streamplot(x, y, u, v, color="0.2", density=1.25, linewidth=0.55, arrowsize=0.7)
-    ax.fill(airfoil.X, airfoil.Y, color="0.6", edgecolor="0.15", zorder=5)
-    ax.set(xlabel="x/c (chord lengths)", ylabel="y/c (chord lengths)", aspect="equal",
+    filled = draw_flow(ax, airfoil, sol.gamma, alpha_deg, (-0.35, 1.45, -0.5, 0.5), 240, 0.07)
+    fig.colorbar(filled, ax=ax, label="Pressure coefficient Cp (dimensionless)", ticks=np.arange(-2.5, 1.1, 0.5))
+    ax.set(xlabel="x/c (chord lengths)", ylabel="y/c (chord lengths)",
            title=f"{airfoil.name}: incompressible flow at alpha = {alpha_deg:g}°")
     return fig
 
