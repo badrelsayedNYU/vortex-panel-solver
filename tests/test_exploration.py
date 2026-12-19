@@ -2,6 +2,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.collections import LineCollection
 import pytest
 
 from panel.exploration import convergence, exact_validation, flow_field, xfoil_validation
@@ -15,6 +16,16 @@ def test_flow_field_renders_an_uploaded_or_generated_geometry():
     assert len(fig.axes) == 2  # field plus labelled Cp scale
     assert fig.axes[0].get_xlabel() == 'x/c (chord lengths)'
     assert fig.axes[0].patches  # airfoil is drawn over the masked interior
+    plt.close(fig)
+
+
+@pytest.mark.parametrize('alpha', [-6, 0, 8])
+def test_streamlines_cross_the_field_above_and_below_the_airfoil(alpha):
+    fig = flow_field(naca4('2412', 80, closed_te=True), alpha)
+    lines = next(c for c in fig.axes[0].collections if isinstance(c, LineCollection))
+    ends = np.array([s[-1] for s in lines.get_segments()])
+    ends = ends[ends[:, 0] > 1.4]
+    assert (ends[:, 1] > 0.1).sum() >= 4 and (ends[:, 1] < -0.1).sum() >= 4
     plt.close(fig)
 
 
