@@ -1,10 +1,12 @@
 # Vortex Panel Method Airfoil Solver
 
+[![tests](https://github.com/badrelsayedNYU/vortex-panel-solver/actions/workflows/tests.yml/badge.svg)](https://github.com/badrelsayedNYU/vortex-panel-solver/actions/workflows/tests.yml)
+
 **Live app: [vortex-panel-solver.streamlit.app](https://vortex-panel-solver.streamlit.app/)** &nbsp;·&nbsp; **CLI:** `airfoil-analyze --naca 2412 --alpha=-4:12:1 --mach 0,0.3,0.5 --re 1e6 --out results/`
 
 A linear-strength vortex panel solver for 2D airfoils, validated against an exact conformal-map solution and thin-airfoil theory, extended with Prandtl–Glauert and Kármán–Tsien compressibility corrections, a critical-Mach analysis, an integral boundary-layer drag estimate, and an analysis tool (command line and web app) built entirely on this solver.
 
-*Badr Elsayed. Python / NumPy / SciPy, vectorized; 119 automated tests.*
+*Badr Elsayed. Python / NumPy / SciPy, vectorized; automated test suite run in CI on every push.*
 
 ![Streamlines and pressure field around a NACA 2412 at 8°](figures/streamlines.png)
 
@@ -114,7 +116,7 @@ The web app (`streamlit run app/streamlit_app.py`) exposes the same inputs and p
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,app]"
-pytest                               # 119 tests
+pytest                               # full test suite
 python scripts/make_figures.py       # every figure in figures/ and table in results/
 ```
 
