@@ -36,7 +36,7 @@ def main():
         print("XFOIL comparison skipped; missing data/xfoil/: " + ", ".join(missing))
         return
 
-    fig, axes = plt.subplots(1, 2, figsize=hs.fs(12, 4.6), layout="constrained")
+    fig, axes = plt.subplots(2, 1, figsize=hs.fs(8, 8.6), layout="constrained")   # stacked: readable at README width
     lines = ["| Airfoil | alpha (deg) | C_l panel (N = 160) | C_l XFOIL | difference | C_m panel | C_m XFOIL |",
              "|---|---|---|---|---|---|---|"]
     for ax, code in zip(axes, CODES):
