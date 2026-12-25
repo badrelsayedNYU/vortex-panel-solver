@@ -37,7 +37,9 @@ def fig_geometry():
         af = naca4(code, n_panels=40)
         ax.plot(af.X, af.Y, "-o", ms=2.5, lw=1, color=color, label=f"NACA {code}")
     ax.plot(af.X[0], af.Y[0], "kv", ms=7, label="node 1 (lower TE)")
-    ax.annotate("clockwise", xy=(0.45, -0.09), fontsize="small")
+    # node order: from the lower trailing edge forward along the lower surface
+    ax.annotate("node order (clockwise)", xy=(0.38, -0.105), xytext=(0.82, -0.105), fontsize="small", va="center",
+                ha="right", arrowprops={"arrowstyle": "->", "color": "0.3"})
     ax.set_title("NACA 4-digit, N = 40 panels, cosine spacing")
     ax.legend(fontsize="small", loc="upper right")
 
@@ -124,7 +126,7 @@ def fig_cp_basic(N=160):
     ins.set_ylim(0.8, -1.9)
     ins.set_title("trailing edge", fontsize="small", backgroundcolor="white", zorder=10)
     ins.tick_params(labelsize="x-small")
-    ax.indicate_inset_zoom(ins, edgecolor="0.4")
+    ax.indicate_inset([0.9, -1.9, 0.102, 2.7], edgecolor="0.4")   # box only: connector lines crossed the curves
 
     for ax in axes:
         ax.invert_yaxis()
@@ -141,7 +143,7 @@ def fig_cp_basic(N=160):
 def fig_kt_validation():
     """Milestone 3 (§5.1): panel Cp vs. the exact Kármán–Trefftz solution."""
     kt = KarmanTrefftz(complex(-0.1, 0.1), 10.0)
-    fig, (ax, ax_err) = plt.subplots(1, 2, figsize=hs.fs(13, 4.6), layout="constrained")
+    fig, (ax, ax_err) = plt.subplots(2, 1, figsize=hs.fs(8, 8.6), layout="constrained")   # stacked: readable at README width
 
     phi = np.linspace(-kt.beta - 1e-4, -kt.beta - 2 * np.pi + 1e-4, 4000)  # TE excluded (0/0)
     x_le, chord = kt.chord_transform()
@@ -225,6 +227,7 @@ def fig_streamlines(code="2412", alpha=8.0, N=200):
     xs, ys = stagnation_point(res)
     fig, axes = plt.subplots(1, 2, figsize=hs.fs(14, 4.8), layout="constrained",
                              gridspec_kw={"width_ratios": [1.9, 1]})
+    plt.rcParams["font.size"] *= 1.2   # this wide figure is shown at README width
     for ax, (x0, x1, y0, y1, n, gap) in zip(axes, ((-0.6, 1.8, -0.6, 0.6, 720, 0.07),
                                                    (-0.08, 0.12, -0.08, 0.06, 420, 0.008))):
         pc = draw_flow(ax, af, res.gamma, alpha, (x0, x1, y0, y1), n, gap)

@@ -28,7 +28,10 @@ def main():
     (ROOT / "figures").mkdir(exist_ok=True)
     (ROOT / "results").mkdir(exist_ok=True)
     rows = ["study,airfoil,alpha_deg,cp0_min,mcr_pg,mcr_kt"]
-    fig, axes = plt.subplots(1, 3, figsize=hs.fs(16, 4.6), layout="constrained")
+    # two panels on top, one below: three side by side were unreadable at README width
+    fig = plt.figure(figsize=hs.fs(10.5, 8.8), layout="constrained")
+    gs = fig.add_gridspec(2, 2)
+    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])]
 
     ax = axes[0]
     alphas = np.arange(-2.0, 10.01, 0.5)
@@ -52,13 +55,13 @@ def main():
         cp0 = np.array([PanelSolver(naca4(c, n_panels=N, closed_te=True)).solve(alpha).Cp.min() for c in codes])
         pg = [critical_mach(c, "PG") for c in cp0]
         kt = [critical_mach(c, "KT") for c in cp0]
-        ax.plot(t, pg, "--o", ms=3, color=color, label=fr"$\alpha$ = {alpha:g}°, PG")
-        ax.plot(t, kt, "-s", ms=3, color=color, label=fr"$\alpha$ = {alpha:g}°, KT")
+        ax.plot(t, pg, "--o", ms=3, color=color, label=fr"$\alpha$ = {alpha:g}°, Prandtl–Glauert")
+        ax.plot(t, kt, "-s", ms=3, color=color, label=fr"$\alpha$ = {alpha:g}°, Kármán–Tsien")
         rows += [f"thickness,NACA {c},{alpha:g},{q:.5f},{p:.5f},{k:.5f}" for c, q, p, k in zip(codes, cp0, pg, kt)]
     ax.set_xlabel("thickness ratio $t/c$ (NACA 00xx)")
     ax.set_ylabel(r"$M_{cr}$")
     ax.set_title("Critical Mach vs. thickness")
-    ax.legend(fontsize="small", ncol=2)
+    ax.legend(fontsize="small")
 
     ax = axes[2]
     M = np.linspace(0.05, 0.999, 400)
@@ -67,15 +70,15 @@ def main():
     ax.plot(M, prandtl_glauert(cp0_min, M), "--", color=hs.TOL_MUTED["indigo"], label=r"$C_{p,\min}$, Prandtl–Glauert")
     Mk = M[M < kt_singular_mach(cp0_min)]  # KT is undefined past its denominator's zero
     ax.plot(Mk, karman_tsien(cp0_min, Mk), "-", color=hs.TOL_MUTED["indigo"], label=r"$C_{p,\min}$, Kármán–Tsien")
-    for rule, marker in (("PG", "o"), ("KT", "s")):
+    for rule, name, marker in (("PG", "Prandtl–Glauert", "o"), ("KT", "Kármán–Tsien", "s")):
         m = critical_mach(cp0_min, rule)
         ax.plot(m, cp_critical(m), marker, color=hs.TOL_MUTED["wine"], ms=7, mfc="none",
-                label=f"$M_{{cr}}$ ({rule}) = {m:.3f}")
+                label=f"$M_{{cr}}$ ({name}) = {m:.3f}")
     ax.set_ylim(-3, 0.2)
     ax.invert_yaxis()
     ax.set_xlabel(r"$M_\infty$")
     ax.set_ylabel(r"$C_p$")
-    ax.set_title(fr"NACA 0012, $\alpha$ = 0°: $C_{{p0,\min}}$ = {cp0_min:.3f}")
+    ax.set_title(fr"NACA 0012, $\alpha$ = 0°: incompressible $C_{{p,\min}}$ = {cp0_min:.3f} (N = {N})")
     ax.legend(fontsize="small", loc="upper left")
 
     fig.suptitle("Critical Mach number from the incompressible panel solution (N = 320)")

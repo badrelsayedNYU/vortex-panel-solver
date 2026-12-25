@@ -45,7 +45,7 @@ Thin-airfoil theory predicts a lift slope of $2\pi$ per radian for any section. 
 
 - A symmetric section at α = 0 gives $C_l = 0$ and $C_m = 0$ to below $10^{-13}$, with mirror-symmetric $C_p$.
 - Kutta–Joukowski and pressure-integrated lift agree to 0.29% at N = 320, within the 0.5% target. At N = 160 the gap is 0.58%: pressure integration samples one $C_p$ per straight panel and converges at first order, so the gap halves each time N doubles, as does the spurious pressure drag (exactly zero in potential flow). The Kutta–Joukowski value is the accurate one (5 digits by N = 160).
-- NACA 0012 at α = 0: $C_{p,\min} = -0.408$, against the classical −0.41 (Abbott & von Doenhoff).
+- NACA 0012 at α = 0: $C_{p,\min} = -0.408$ at N = 160 and −0.411 at N = 320 (the count used in the critical Mach figure), against the classical −0.41 (Abbott & von Doenhoff).
 
 ### Panel convergence
 
